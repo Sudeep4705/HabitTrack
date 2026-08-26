@@ -50,7 +50,7 @@ router.post("/login", validate(loginValidate), async (req, res) => {
       },
     });
     if (!checkemail) {
-      return res.status(401).json("Email or Password in invalid");
+      return res.status(401).json({message:"Email or Password in invalid"});
     }
     const checkpassword = await bcypt.compare(password, checkemail.password);
     if (!checkpassword) {
@@ -64,7 +64,7 @@ router.post("/login", validate(loginValidate), async (req, res) => {
       secure: false,
       sameSite: "lax",
     });
-    return res.status(200).json("login successfully");
+    return res.status(200).json({message:"login successfully"});
   } catch (error) {
     console.log(error);
     return res.status(400).json(error);
@@ -77,7 +77,7 @@ router.post("/logout", (req, res) => {
     secure: false,
     sameSite: "lax",
   });
-  return res.status(200).json("logout sucessfully");
+  return res.status(200).json({message:"logout sucessfully"});
 });
 
 export default router;

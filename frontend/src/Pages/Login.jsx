@@ -1,0 +1,145 @@
+import React from "react";
+import { useForm } from "react-hook-form";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+
+export default function Login() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm();
+
+  const onSubmit = async (data) => {
+    try {
+      const res = await axios.post(
+        "http://localhost:8181/user/login",
+        data,
+        { withCredentials: true }
+      );
+
+      console.log(res.data.message);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+const navigate = useNavigate()
+  return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="w-full max-w-md">
+
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">
+            Welcome back
+          </h1>
+
+          <p className="mt-2 text-sm text-gray-500">
+            Log in to continue tracking your habits
+          </p>
+        </div>
+
+        {/* Card */}
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-7">
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="space-y-5"
+          >
+
+            {/* Email */}
+            <div>
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Email
+              </label>
+
+              <input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                {...register("email", {
+                  required: "Email is required",
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Enter a valid email address",
+                  },
+                })}
+                className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition ${
+                  errors.email
+                    ? "border-red-400 focus:ring-2 focus:ring-red-100"
+                    : "border-gray-300 focus:border-gray-900 focus:ring-2 focus:ring-gray-100"
+                }`}
+              />
+
+              {errors.email && (
+                <p className="mt-1.5 text-sm text-red-500">
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
+
+            {/* Password */}
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
+                Password
+              </label>
+
+              <input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                {...register("password", {
+                  required: "Password is required",
+                  minLength: {
+                    value: 8,
+                    message: "Password must be at least 8 characters",
+                  },
+                  maxLength: {
+                    value: 20,
+                    message: "Password cannot exceed 20 characters",
+                  },
+                })}
+                className={`w-full rounded-lg border px-4 py-3 text-sm outline-none transition ${
+                  errors.password
+                    ? "border-red-400 focus:ring-2 focus:ring-red-100"
+                    : "border-gray-300 focus:border-gray-900 focus:ring-2 focus:ring-gray-100"
+                }`}
+              />
+
+              {errors.password && (
+                <p className="mt-1.5 text-sm text-red-500">
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              className="w-full rounded-lg bg-gray-900 py-3 text-sm font-semibold text-white hover:bg-gray-800 active:scale-[0.99] transition"
+            >
+              Log in
+            </button>
+          </form>
+
+          {/* Register */}
+          <p className="text-center text-sm text-gray-500 mt-6">
+            Don't have an account?{" "}
+            <button
+              type="button"
+              onClick={()=>navigate("/register")}
+              className="font-semibold text-gray-900 hover:underline"
+            >
+              Create an account
+            </button>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

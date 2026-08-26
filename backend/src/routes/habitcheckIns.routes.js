@@ -7,7 +7,6 @@ const router = express.Router();
 router.post("/:habitId/check-ins", verifyUser, async (req, res) => {
   try {
     const { localDate } = req.body;
-    const date = new Date(localDate);
     const habitid = Number(req.params.habitId);
     const userid = req.user.id;
     const userTimezone = await prisma.user.findUnique({
@@ -19,15 +18,13 @@ router.post("/:habitId/check-ins", verifyUser, async (req, res) => {
       },
     });
     const now = new Date()
-
-    const currentLocalDateTime = new Intl.DateTimeFormat("en-GB",{
+    const currentLocalDateTime = new Intl.DateTimeFormat("en-CA",{
       timeZone:userTimezone.timezone,
     }).format(now)
 
-    console.log(currentLocalDateTime);
-    
-
-    console.log(userTimezone);
+    if(localDate>currentLocalDateTime){
+      return res.status(400).json({message:"Cannot check in for future date"})
+    }
     const IsUser = await prisma.habit.findFirst({
       where: {
         userId: userid,
@@ -37,6 +34,14 @@ router.post("/:habitId/check-ins", verifyUser, async (req, res) => {
     if (!IsUser) {
       return res.status(403).json({ message: "Forbidden" });
     }
+
+    const checkIn = await prisma.habitCheckIn.create({
+      data:{
+        habitId:habitid,
+        localDate:new Date(localDate)
+      }
+    })
+    return res.status(201).json(checkIn)
   } catch (error) {
     console.log(error);
     
