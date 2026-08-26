@@ -43,9 +43,16 @@ router.post("/:habitId/check-ins", verifyUser, async (req, res) => {
     })
     return res.status(201).json(checkIn)
   } catch (error) {
-    console.log(error);
-    
-    return res.status(400).json(error);
+    if (error.code === "P2002") {
+      return res.status(409).json({
+        message: "You have already checked in for this date",
+      });
+    }
+
+
+    return res.status(500).json({
+      message: "Something went wrong",
+    });
   }
 });
 

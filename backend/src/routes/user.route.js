@@ -1,8 +1,8 @@
 import express from "express";
 import {  PrismaClient } from "@prisma/client";
 import validate from "../middlewares/validate.middleware.js";
-import { registerValidate } from "../Validator/user.validator.js";
-import { loginValidate } from "../Validator/user.validator.js";
+import { registerValidate } from "../validator/user.validator.js";
+import { loginValidate } from "../validator/user.validator.js";
 import jwt from "jsonwebtoken";
 import bcypt from "bcrypt";
 const prisma = new PrismaClient();
@@ -72,6 +72,7 @@ router.post("/login", validate(loginValidate), async (req, res) => {
 });
 
 router.post("/logout", (req, res) => {
+  console.log("logout hitt");
   res.clearCookie("token", {
     httpOnly: true,
     secure: false,

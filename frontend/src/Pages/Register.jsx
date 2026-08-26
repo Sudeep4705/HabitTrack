@@ -2,23 +2,25 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import axios from "axios"
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 export default function Register() {
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm();
-
+  const navigate = useNavigate()
   const onSubmit = async(data) => {
    try{
     const res = await axios.post("http://localhost:8181/user/register",data,{withCredentials:true})
-    console.log(res.data.message);
+    toast.success(res.data.message)
+    navigate("/dashboard")
    }catch(error){
     console.log(error);
    }
   };
 
-  const navigate = useNavigate()
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
